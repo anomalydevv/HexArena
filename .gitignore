@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Oyun kaydi / kisisel veri
+playerdata.json
+
+# Ag gunlukleri
+netplay.log
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Gecici
+*.tmp
+*.bak
+out.log
+err.log
