@@ -82,7 +82,7 @@ def main():
         if is_key_pressed(KEY_F11) or (is_key_down(KEY_LEFT_ALT) and is_key_pressed(KEY_ENTER)):
             toggle_fullscreen()
         dt = min(get_frame_time(), 0.05)
-        if st == "play":
+        if st == "play" or (st == "settings" and netplay.in_net()):
             update_play(dt)
         elif st == "end":
             netplay.end_poll()

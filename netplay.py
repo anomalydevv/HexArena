@@ -505,8 +505,16 @@ def host_close_match(reason="Host oyunu kapatti (sunucu sahibi cikti)."):
 
 def tick_idle():
     n = getattr(g, "net", None)
-    if n and n.get("role") and g.state not in ("play", "end", "net"):
-        close_all()
+    if not n or not n.get("role"):
+        return
+    st = g.state
+    if st in ("play", "end", "net"):
+        return
+    # Oyun ici duraklatma menusunden ayarlara girince mac devam etmeli;
+    # aksi halde baglanti kapanip oyuncular atilir.
+    if st == "settings" and n.get("active"):
+        return
+    close_all()
 
 
 def _listen_on(port):

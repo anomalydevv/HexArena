@@ -927,7 +927,8 @@ def _update_actors(dt):
 
 def update_play(dt):
     p = g.p
-    if is_key_pressed(KEY_ESCAPE):
+    ui_active = g.state == "play"
+    if is_key_pressed(KEY_ESCAPE) and ui_active:
         if getattr(g, "cheat_panel_open", False):
             g.cheat_panel_open = False
         elif g.market:
@@ -946,13 +947,13 @@ def update_play(dt):
     # Tek oyuncuda oyun donar; cok oyunculuda menu acikken simulasyon devam eder.
     if g.paused and not netplay.in_net():
         return
-    if g.cheat and is_key_pressed(KEY_M):
+    if g.cheat and is_key_pressed(KEY_M) and ui_active:
         g.cheat_panel_open = not getattr(g, "cheat_panel_open", False)
     if not g.cheat:
         g.cheat_panel_open = False
     if g.cheat:
         g.money = 999999
-    if is_key_pressed(KEY_B) and g.phase == "freeze":
+    if is_key_pressed(KEY_B) and g.phase == "freeze" and ui_active:
         g.market = not g.market
     if g.market:
         if g.phase == "freeze":

@@ -605,6 +605,9 @@ def name_field(i, x, y, w):
 
 
 def screen_settings():
+    if is_key_pressed(KEY_ESCAPE):
+        g.state = g.back
+        return
     title("AYARLAR")
     panel(300, 130, 680, 500)
     cfg["sens"] = slider(340, 150, 600, "Mouse hassasiyeti", cfg["sens"], 0.3, 3.0)
