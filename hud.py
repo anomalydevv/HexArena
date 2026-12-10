@@ -620,9 +620,10 @@ def screen_settings():
         d["crosshair"] = cfg["crosshair"]
         playerdata.save()
     _preview_crosshair(900, 474)
-    txt("WASD hareket | Ctrl comel | Space zipla | R reload | F silah al | 1-2 silah | 3 bicak | Y incele", 330, 520, 15, GRAY)
-    txt("X / C / V skill | G ulti | Scroll slot | TAB skor | ESC duraklat | E bomba", 330, 544, 15, GRAY)
-    txt("F11 veya Alt+Enter: tam ekran", 330, 568, 15, GRAY)
+    cfg["auto_update"] = toggle(340, 500, "Otomatik guncelleme (GitHub'dan indir)", cfg.get("auto_update", True))
+    txt("WASD hareket | Ctrl comel | Space zipla | R reload | F silah al | 1-2 silah | 3 bicak | Y incele", 330, 534, 15, GRAY)
+    txt("X / C / V skill | G ulti | Scroll slot | TAB skor | ESC duraklat | E bomba", 330, 558, 15, GRAY)
+    txt("F11 veya Alt+Enter: tam ekran", 330, 582, 15, GRAY)
     if button(SW / 2 - 130, 650, 260, 52, "Geri", 24):
         g.state = g.back
 

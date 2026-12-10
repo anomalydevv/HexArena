@@ -32,4 +32,4 @@ CYAN = C(0, 230, 200)
 RED = C(255, 60, 80)
 GOLD = C(255, 205, 70)
 
-cfg = dict(sens=1.2, fov=95, bob=True, sway=True, fx=True, fps=True, crosshair=2)
+cfg = dict(sens=1.2, fov=95, bob=True, sway=True, fx=True, fps=True, crosshair=2, auto_update=True)

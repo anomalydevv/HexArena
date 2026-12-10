@@ -10,6 +10,13 @@ X / C / V skill | G ulti | E bomba kur/defuse | TAB skor | ESC duraklat
 """
 if __name__ == "__main__":
     try:
+        import updater
+        if updater.check_and_update():
+            import sys
+            sys.exit(0)
+    except Exception:
+        pass
+    try:
         from app import main
     except ImportError as exc:
         print("Oyun baslatilamadi: eksik paket olabilir.")

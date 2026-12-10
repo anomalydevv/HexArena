@@ -31,6 +31,7 @@ def _persist_cfg():
         sens=float(cfg["sens"]), fov=float(cfg["fov"]),
         bob=bool(cfg["bob"]), sway=bool(cfg["sway"]),
         fx=bool(cfg["fx"]), fps=bool(cfg["fps"]),
+        auto_update=bool(cfg.get("auto_update", True)),
         crosshair=int(cfg.get("crosshair", 2)) % 3))
 
 
@@ -59,7 +60,7 @@ def main():
 
     cfg["sens"] = _num("sens", 0.3, 3.0, cfg["sens"])
     cfg["fov"] = _num("fov", 70.0, 110.0, cfg["fov"])
-    for flag in ("bob", "sway", "fx", "fps"):
+    for flag in ("bob", "sway", "fx", "fps", "auto_update"):
         if flag in saved:
             cfg[flag] = bool(saved[flag])
     try:
