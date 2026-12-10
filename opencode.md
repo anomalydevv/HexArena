@@ -343,6 +343,8 @@ goruntusu testleriyle sabitlendi. Degistirirken tekrar test edin.
 
 ## Son Isler
 
+- 2026-12-10: Ana menuye ekstra animasyonlar: `_hex_field` sag tarafta yavasca yukselen/nabiz gibi parlayan altigen izgara, `_accent_sweep` vurgu cubugu uzerinde gezen parlak kidem, watermark `07` icin hafif salinim + alfa nabzi. Hepsi dusuk kontrastli, okunabilirliği bozmadan editoryal stile uygun; `menu.screen_main` icinde cagriliyor.
+- Dokunulan dosyalar (menu animasyon): `menu.py`, `opencode.md`.
 - 2026-12-10: Ag oyuncularinin ayarlara girince atilmasi duzeltildi. `netplay.tick_idle` artik MAC AKTIFKEN `g.state == "settings"` durumunda baglantiyi kapatmiyor (eskiden "play/end/net" disindaki her state `close_all` tetikliyordu). `app.py` mac sirasinda (tek oyunculu disi) ayarlar ekrani acikken de `update_play` cagirir; host simulasyonu/botlar/bomba ve client snapshot/olay akisi devam eder. `match.update_play` ESC/M/B gibi girdileri yalnizca `g.state == "play"` iken isler, boylece ayarlarda yanlislikla pause/market/cheat tetiklenmez. `hud.screen_settings` ESC ile `g.back` ekranina doner.
 - Dokunulan dosyalar (net ayarlar): `netplay.py`, `app.py`, `match.py`, `hud.py`, `opencode.md`.
 - 2026-12-10: Oto guncelleme testi icin gorunur surum etiketi: `updater.local_version()` (kisa SHA) eklendi ve Ayarlar ekraninin altina "Surum: <sha> (GitHub otomatik guncelleme)" yazildi. Boylece otomatik guncelleme sonrasi yeniden acilan oyunda SHA degisimi gozle dogrulanabilir.
