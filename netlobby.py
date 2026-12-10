@@ -452,9 +452,18 @@ def _tabs(n):
             n["scroll"] = 0.0
 
 
+def _name_ready():
+    nm = (g.names[7] or "").strip()
+    return bool(nm) and nm.casefold() != "oyuncu"
+
+
 def _footer_setup(n, mode):
+    ready = _name_ready()
+    if not ready:
+        txt("LUTFEN KENDI ISMINI YAZ (isim zorunlu).", _RX + 30, _FOOT_Y - 24, 13,
+            C(255, 166, 64))
     if mode == "host":
-        if button(_RX + 30, _FOOT_Y, 320, 46, "SUNUCUYU AC", 20):
+        if button(_RX + 30, _FOOT_Y, 320, 46, "SUNUCUYU AC", 20, enabled=ready):
             try:
                 pnum = int(n.get("port_s") or netplay.PORT_DEFAULT)
             except Exception:
@@ -462,7 +471,7 @@ def _footer_setup(n, mode):
             netplay.host_start(max(1024, min(65535, pnum)))
         txt("Port acilinca bu ekran sunucu durumuna gecer.", _RX + 368, _FOOT_Y + 16, 12, _MUTED)
     else:
-        if button(_RX + 30, _FOOT_Y, 300, 46, "KATIL", 20):
+        if button(_RX + 30, _FOOT_Y, 300, 46, "KATIL", 20, enabled=ready):
             addr = (n.get("ip") or "").strip()
             if not addr:
                 netdiag.set_error(n, "NET-001")

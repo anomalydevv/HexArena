@@ -13,6 +13,7 @@ import killfx
 import knives
 import netplay
 import playerdata
+import physics
 import skins
 from config import C, CYAN, GOLD, RED, SH, SW, cfg, cl, lerpf
 from match import nearest_drop, start_match
@@ -124,10 +125,11 @@ def hud():
             if sp.x > 0 and sp.y > 0:
                 hot = THEME["accent"] if g.site_plan == letter else THEME["accent2"]
                 ctxt(letter, sp.x, sp.y, 34, C(hot.r, hot.g, hot.b, 200 if g.site_plan == letter else 160))
-    # oyuncu isimleri: kafanin ustunde
+    # oyuncu isimleri: kafanin ustunde (dusman isimleri duvar arkasi gorunmez)
     cam = g.cam
     cp = cam.position
     fx, fy, fz = cam.target.x - cp.x, cam.target.y - cp.y, cam.target.z - cp.z
+    my_team = getattr(v, "team", -2)
     for f in g.FS:
         if f is v or not f.alive:
             continue
@@ -137,13 +139,19 @@ def hud():
         sp = get_world_to_screen_ex(Vector3(f.x, f.y + 2.15, f.z), cam, SW, SH)
         if not (0 <= sp.x <= SW and 0 <= sp.y <= SH):
             continue
-        nm = (getattr(f, "name", "") or "")[:16]
+        enemy = getattr(f, "team", -1) != my_team
+        dist = math.sqrt(dx * dx + dy * dy + dz * dz)
+        if enemy and (dist > 48.0 or not physics.los(cp.x, cp.y, cp.z,
+                                                     f.x, f.y + 1.55, f.z)):
+            continue
+        nm = (getattr(f, "name", "") or "")[:14]
         if not nm:
             continue
-        col = CYAN if getattr(f, "team", -1) == getattr(v, "team", -2) else C(255, 90, 100)
-        w = tw(nm, 17)
-        R(sp.x - w / 2 - 5, sp.y - 3, w + 10, 22, C(8, 12, 16, 150))
-        ctxt(nm, sp.x, sp.y, 17, col)
+        col = C(255, 90, 100) if enemy else CYAN
+        size = 15 if dist < 30.0 else 13
+        w = tw(nm, size)
+        R(sp.x - w / 2 - 4, sp.y - 2, w + 8, size + 5, C(8, 12, 16, 150))
+        ctxt(nm, sp.x, sp.y, size, col)
     # sol alt: can
     panel(20, SH - 100, 270, 80)
     txt("CAN", 34, SH - 94, 18, GRAY)

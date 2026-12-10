@@ -343,6 +343,8 @@ goruntusu testleriyle sabitlendi. Degistirirken tekrar test edin.
 
 ## Son Isler
 
+- 2026-12-10: İsim etiketleri iyileştirme + lobide isim zorunlu. `hud.hud()` düşman isimlerini artık görüş hattı (`physics.los`) ile kontrol ediyor: duvar arkasındaki düşman isimleri gizli, 48 m'den uzak düşman isimleri de gösterilmiyor. Etiket fontu 17->15 (uzakta 13) ve dolgu küçültüldü; takım arkadaşı isimleri cyan, düşman kırmızı, okunabilirlik için koyu arka plan korundu. `netlobby._name_ready()` ile boş veya varsayılan "Oyuncu" adıyla `SUNUCUYU AC`/`KATIL` butonları kapanıyor ve "isim zorunlu" uyarısı çıkıyor; oyuncular önce kendi adını yazmalı.
+- Dokunulan dosyalar (isim + lobby): `hud.py`, `netlobby.py`, `opencode.md`.
 - 2026-12-10: Yeni tur/base isinlanma duzeltmesi. Sorun: host `start_round` ile herkesi base'e alsa da istemcilerin yeni tur snapshot'ini almadan once gonderdigi eski pozisyon paketleri host tarafinda uygulaniyor ve oyuncu base'inden kayiyordu (bazen). `host_pump` artik `g.phase == "freeze"` iken istemcinin `state`/`shoot` pozisyonunu yok sayiyor (yalniz spawn/base konumu gecerli; bakis yonu alinmaya devam ediyor). Ayrica istemci `_apply_self` isinlanmasinda vx/vy/vz, dash ve grounded sifirlanir; boylece onceki turdan kalan hiz base'den kaydirmaz.
 - Dokunulan dosyalar (base isinlanma): `netplay.py`, `opencode.md`.
 - 2026-12-10: Oyuncu isimleri kafanin ustunde: `hud.hud()` icinde her yasayan savasci icin dunya konumu `get_world_to_screen_ex` ile ekrana izdusurulup `f.name` cizilir; takim arkadasi cyan, dusman kirmizi, arka planda yari saydam kutu. Yerel oyuncu atlanir.
