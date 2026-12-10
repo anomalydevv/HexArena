@@ -141,6 +141,8 @@ def hud():
         if not (0 <= sp.x <= SW and 0 <= sp.y <= SH):
             continue
         enemy = getattr(f, "team", -1) != my_team
+        if getattr(f, "ghost", 0.0) > 0.0:
+            continue
         dist = math.sqrt(dx * dx + dy * dy + dz * dz)
         if enemy and (dist > 48.0 or not physics.los(cp.x, cp.y, cp.z,
                                                      f.x, f.y + 1.55, f.z)):

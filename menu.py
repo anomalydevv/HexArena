@@ -125,10 +125,10 @@ def screen_main():
     txt("TACTICAL / BOMB DEFUSE", SW - 296, SH * 0.16 + 292, 12, C(255, 255, 255, 46))
 
     # kelime isareti: iki satir, keskin slash
-    txt("CAKMA", 78, 64, 118, _INK)
-    txt("VALO", 80, 172, 118, C(255, 255, 255, 255))
+    txt("HEX", 78, 64, 118, _INK)
+    txt("ARENA", 80, 172, 118, C(255, 255, 255, 255))
     _skew_quad(80, 296, 300, 4, -10, _ACCENT)
-    txt("OZEL MAC  //  BOMBA MODU", 82, 308, 14, _MUTED)
+    txt("Iskender Baba //  Ibrahim Baba", 82, 308, 14, _MUTED)
     txt("BIR SONRAKI ROUND SENIN.", 82, 328, 14, C(255, 255, 255, 120))
 
     # ust bilgi

@@ -124,6 +124,7 @@ g.half = 0
 g.site_plan = "A"
 g.atk_wins = 0
 g.dfn_wins = 0
+g.loss_streak = [0, 0]
 g.last_winner = None
 g.round_reason = ""
 g.cursor_dead = False

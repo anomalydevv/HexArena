@@ -15,6 +15,13 @@ from state import g
 
 CUBE = SPHERE = None
 AX_Y = Vector3(0, 1, 0)
+_ALPHA = 255.0
+
+
+def _ac(col):
+    if _ALPHA >= 255.0:
+        return col
+    return C(col.r, col.g, col.b, int(col.a * _ALPHA / 255.0))
 
 # uniform renkleri
 DARK = C(30, 33, 40)
@@ -80,16 +87,16 @@ def _limb(a, b, tx, tz, col):
         axis = Vector3(axis[0] / al, 0.0, axis[2] / al)
         ang = math.degrees(math.acos(cl(nd[1], -1.0, 1.0)))
     mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2)
-    draw_model_ex(CUBE, Vector3(*mid), axis, ang, Vector3(tx, length, tz), col)
+    draw_model_ex(CUBE, Vector3(*mid), axis, ang, Vector3(tx, length, tz), _ac(col))
 
 
 def _box(pos, size, col, yaw=0.0):
     draw_model_ex(CUBE, Vector3(*pos), AX_Y, yaw / (math.pi / 180.0),
-                  Vector3(*size), col)
+                  Vector3(*size), _ac(col))
 
 
 def _sphere(pos, size, col):
-    draw_model_ex(SPHERE, Vector3(*pos), AX_Y, 0.0, Vector3(*size), col)
+    draw_model_ex(SPHERE, Vector3(*pos), AX_Y, 0.0, Vector3(*size), _ac(col))
 
 
 def _aim_hands(phase, speed, aiming):
@@ -135,10 +142,14 @@ def _rag_pose(f):
     return t, tilt, axis, jitter, settle
 
 
-def draw(f, tip=0.0):
-    """Savasciyi cizer. f.player ise kendi govdesi cizilmez (cagiran karar verir)."""
+def draw(f, tip=0.0, alpha=1.0):
+    """Savasciyi cizer. f.player ise kendi govdesi cizilmez (cagiran karar verir).
+
+    alpha: 0..1 araliginda govde saydamligi (gorunmezlik yetenekleri icin)."""
+    global _ALPHA
     if CUBE is None:
         return
+    _ALPHA = cl(alpha, 0.0, 1.0) * 255.0
     dead = not f.alive
     phase = getattr(f, "walk", 0.0) * 2.0
     speed = cl(math.hypot(getattr(f, "vx", 0.0), getattr(f, "vz", 0.0)) / 5.0, 0.0, 1.3)
@@ -243,3 +254,4 @@ def draw(f, tip=0.0):
              (0.04, 0.04, 0.20), C(34, 36, 42), f.yaw)
         _box((rhand[0] - fwd[0] * 0.06, rhand[1] - 0.09, rhand[2] - fwd[2] * 0.06),
              (0.06, 0.12, 0.08), DARK, f.yaw)
+    _ALPHA = 255.0

@@ -34,6 +34,12 @@ from world import MAPS, SPAWNS_ATK, SPAWNS_DFN, select_map
 ALLY_COLS = [C(90, 160, 255), C(120, 255, 220), C(160, 200, 255), C(80, 220, 255)]
 ENEMY_COLS = [C(255, 90, 90), C(255, 150, 60), C(255, 100, 160), C(220, 80, 80), C(255, 180, 90)]
 
+# Valorant tarzi tur ekonomisi: kazanan odulu kucuk, kaybeden taban + seri bonusu.
+ROUND_WIN_MONEY = 900
+ROUND_LOSS_BASE = 500
+ROUND_LOSS_STEP = 150
+ROUND_LOSS_MAX = 850
+
 
 def _balanced_skills(n_ally, n_enemy):
     """Zorluga gore bot becerilerini iki takima dengeli dagitir.
@@ -145,6 +151,7 @@ def start_match(remote_profile=None, remote_team=0, self_team=0, roster=None, lo
     g.map_name = select_map(pick)
     g.atk_wins = 0
     g.dfn_wins = 0
+    g.loss_streak = [0, 0]
     g.FS = []
     g.p = None
     has_roster = bool(roster)
@@ -343,14 +350,22 @@ def end_round(winner, reason):
         g.dfn_wins += 1
         g.last_winner = "SAVUNMACILAR"
     g.round_reason = reason
+    streak = getattr(g, "loss_streak", [0, 0])
+    if len(streak) < 2:
+        streak = [0, 0]
+    loser = 1 - winner
+    streak[loser] += 1
+    streak[winner] = 0
+    g.loss_streak = streak
+    loss_money = min(ROUND_LOSS_MAX, ROUND_LOSS_BASE + ROUND_LOSS_STEP * (streak[loser] - 1))
     for f in g.FS:
         if f.team == winner:
             f.wins += 1
             if not f.player or getattr(f, "remote", False):
-                f.money = min(9000, f.money + 1000)
+                f.money = min(9000, f.money + ROUND_WIN_MONEY)
         elif not f.player or getattr(f, "remote", False):
-            f.money = min(9000, f.money + 300)
-    g.money += 1000 if winner == g.p.team else 300
+            f.money = min(9000, f.money + loss_money)
+    g.money += ROUND_WIN_MONEY if winner == g.p.team else loss_money
     g.phase = "roundend"
     g.phase_t = 4.0
 
@@ -885,17 +900,22 @@ def remote_wave(actor, cid):
 
 
 def remote_dash(actor, cid, dx, dz):
-    """Host: uzak oyuncunun V atilisinin hasar kismini uygular (titan)."""
-    if cid != "titan":
-        return
-    actor.inv = 0.4
-    for o in g.FS:
-        if o is actor or not o.alive or o.team == actor.team:
-            continue
-        if (o.x - actor.x) ** 2 + (o.z - actor.z) ** 2 < 3.2 ** 2:
-            o.vx += dx * 9.0
-            o.vz += dz * 9.0
-            apply_damage(o, 25.0, actor, False, "Omuz Darbesi")
+    """Host: uzak oyuncunun V atilisinin etkilerini uygular (dash korumasi + titan savurusu)."""
+    actor.inv = max(getattr(actor, "inv", 0.0), 0.3)
+    if cid == "zephyr":
+        actor.inv = max(getattr(actor, "inv", 0.0), 0.2)
+    elif cid == "nyx":
+        actor.inv = max(getattr(actor, "inv", 0.0), 0.3)
+        actor.ghost = max(getattr(actor, "ghost", 0.0), 1.2)
+    elif cid == "titan":
+        actor.inv = max(getattr(actor, "inv", 0.0), 0.4)
+        for o in g.FS:
+            if o is actor or not o.alive or o.team == actor.team:
+                continue
+            if (o.x - actor.x) ** 2 + (o.z - actor.z) ** 2 < 3.2 ** 2:
+                o.vx += dx * 9.0
+                o.vz += dz * 9.0
+                apply_damage(o, 25.0, actor, False, "Omuz Darbesi")
 
 
 def _age_fx(dt):
@@ -975,6 +995,8 @@ def update_play(dt):
             f.stun_t = max(0.0, f.stun_t - dt)
         if getattr(f, "slow_t", 0.0) > 0.0:
             f.slow_t = max(0.0, f.slow_t - dt)
+        if f is not p and getattr(f, "ghost", 0.0) > 0.0:
+            f.ghost = max(0.0, f.ghost - dt)
     g.assist_t = max(0.0, g.assist_t - dt)
     g.side_t = max(0.0, g.side_t - dt)
     g.hitm = max(0, g.hitm - dt)

@@ -267,12 +267,21 @@ def draw_world_play():
             continue
         if f.alive or f.death_t < 20:
             tip = 1.0 if not f.alive and f.death_t > 0.4 else (f.death_t / 0.4 if not f.alive else 0.0)
-            if ult_on and f.alive and getattr(f, "team", -1) != vteam:
+            ghost = f.alive and getattr(f, "ghost", 0.0) > 0.0
+            enemy = getattr(f, "team", -1) != vteam
+            if ghost and enemy:
+                continue
+            if ult_on and f.alive and enemy and not ghost:
                 _draw_enemy_aura(f)
-            human.draw(f, tip)
+            if ghost:
+                begin_blend_mode(BLEND_ALPHA)
+                human.draw(f, tip, 0.32)
+                end_blend_mode()
+            else:
+                human.draw(f, tip)
     # golge
     for f in g.FS:
-        if f.alive and f is not viewer:
+        if f.alive and f is not viewer and getattr(f, "ghost", 0.0) <= 0.0:
             draw_circle_3d(Vector3(f.x, f.y + 0.03, f.z), 0.55, AX_X, 90.0, C(0, 0, 0, 90))
     for t in g.tracers:
         tcol = t[7] if len(t) > 7 and t[7] is not None else C(255, 235, 160)

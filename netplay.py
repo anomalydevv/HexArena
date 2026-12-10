@@ -1220,14 +1220,14 @@ def end_poll():
 
 def _host_skill_c(f, cid):
     if cid == "titan":
-        f.armor = min(100.0, f.armor + 50.0)
+        f.armor = min(100.0, f.armor + 70.0)
     elif cid == "nyx":
-        f.ghost = 3.0
+        f.ghost = max(getattr(f, "ghost", 0.0), 3.6)
     elif cid == "zephyr":
-        f.vy = 10.0
+        f.vy = 12.0
         f.grounded = False
     elif cid == "hex":
-        f.ghost = 2.0
+        f.ghost = max(getattr(f, "ghost", 0.0), 2.6)
 
 
 def _host_skill_g(f, cid):
@@ -1407,6 +1407,7 @@ def host_pump(dt):
                         f.walk += min(0.6, dist * 4.0)
                 r["e"] = bool(msg.get("e", 0))
             elif t == "shoot" and f.alive:
+                f.ghost = 0.0
                 try:
                     nx = float(msg.get("x", f.x))
                     ny = float(msg.get("y", f.y))
@@ -1427,6 +1428,7 @@ def host_pump(dt):
                 except Exception:
                     pass
             elif t == "slash" and f.alive:
+                f.ghost = 0.0
                 if msg.get("h"):
                     knives.try_heavy(f)
                 else:
@@ -1483,6 +1485,7 @@ def _pack_fighters():
             round(f.ads, 2), int(getattr(f, "money", 0)),
             round(getattr(f, "ult", 0.0), 1),
             int(getattr(f, "uid", -1)),
+            round(max(0.0, getattr(f, "ghost", 0.0)), 2),
         ])
     return out
 
@@ -1620,6 +1623,11 @@ def _apply_self(f, d, n):
         g.ult = max(0.0, min(100.0, float(d[17])))
     except Exception:
         pass
+    try:
+        if len(d) > 19:
+            f.ghost = max(0.0, float(d[19]))
+    except Exception:
+        pass
     if was_alive and not f.alive:
         f.owned = {0}
         f.slots = [None, 0]
@@ -1673,6 +1681,8 @@ def _apply_remote(f, d, n):
         f.assists = int(d[14])
         f.ads = float(d[15])
         f.ult = float(d[17]) if len(d) > 17 else getattr(f, "ult", 0.0)
+        if len(d) > 19:
+            f.ghost = max(0.0, float(d[19]))
         if n.get("teleport"):
             f.x, f.y, f.z = float(d[0]), float(d[1]), float(d[2])
             f.yaw, f.pitch = float(d[3]), float(d[4])
@@ -1912,6 +1922,8 @@ def client_tick(dt, e_down):
 
 
 def client_shot(spread, dmgm):
+    if in_net():
+        g.p.ghost = 0.0
     n = getattr(g, "net", None)
     if not n or not n.get("active") or n.get("role") != "client":
         return
@@ -1925,6 +1937,8 @@ def client_shot(spread, dmgm):
 
 
 def client_slash(heavy):
+    if in_net():
+        g.p.ghost = 0.0
     n = getattr(g, "net", None)
     if not n or not n.get("active") or n.get("role") != "client":
         return

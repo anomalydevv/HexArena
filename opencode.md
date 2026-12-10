@@ -343,6 +343,12 @@ goruntusu testleriyle sabitlendi. Degistirirken tekrar test edin.
 
 ## Son Isler
 
+- 2026-12-10: Tur ekonomisi Valorant tarzi dengelendi. Tur kazanma odulu 1000 -> 900, kaybetme odulu 300 -> 500 taban + her ust uste kayipta +150 (ust sinir 850). Boylece kaybeden taraf cok az almiyor, kazanan taraf asiri snowball yapmiyor; kayip serisi takim bazinda tutulur (`g.loss_streak`) ve kazaninca sifirlanir. Baslangic 1000, ust sinir 9000 ve kill/asist odulleri degismedi.
+- Dokunulan dosyalar (ekonomi): `match.py`, `state.py`, `opencode.md`.
+
+- 2026-12-10: Cok oyunculuda gorunmezlik yetenekleri gercek hale getirildi. `ghost` durumu artik snapshot ile senkronlanir (`_pack_fighters` + `_apply_self`/`_apply_remote`), uzak savascilarin ghost suresi `update_play`'de azalir. `human.draw` alfa destegi kazandi; `render.draw_world_play` dusman hayaletini tamamen gizler, takim arkadasini yari saydam cizer, golge/aura gizlenir. `hud.hud` ghost olan savascilarin isim etiketini cizmez. Host tarafi C/G degerleri tek oyunculu ile esitlendi (nyx 3.6, titan +70, zephyr 12, hex 2.6) ve `remote_dash` nyx/volt/zephyr dash korumasi + nyx ghost'unu uygular. Denge: multiplayer'da ates/kilic kullanimi ghost'u aninda kapatir (OP degil); tek oyunculu degismedi.
+- Dokunulan dosyalar (multiplayer gorunmezlik): `netplay.py`, `match.py`, `render.py`, `human.py`, `hud.py`, `opencode.md`.
+
 - 2026-12-10: Ana menuye ekstra animasyonlar: `_hex_field` sag tarafta yavasca yukselen/nabiz gibi parlayan altigen izgara, `_accent_sweep` vurgu cubugu uzerinde gezen parlak kidem, watermark `07` icin hafif salinim + alfa nabzi. Hepsi dusuk kontrastli, okunabilirliği bozmadan editoryal stile uygun; `menu.screen_main` icinde cagriliyor.
 - Dokunulan dosyalar (menu animasyon): `menu.py`, `opencode.md`.
 - 2026-12-10: Ag oyuncularinin ayarlara girince atilmasi duzeltildi. `netplay.tick_idle` artik MAC AKTIFKEN `g.state == "settings"` durumunda baglantiyi kapatmiyor (eskiden "play/end/net" disindaki her state `close_all` tetikliyordu). `app.py` mac sirasinda (tek oyunculu disi) ayarlar ekrani acikken de `update_play` cagirir; host simulasyonu/botlar/bomba ve client snapshot/olay akisi devam eder. `match.update_play` ESC/M/B gibi girdileri yalnizca `g.state == "play"` iken isler, boylece ayarlarda yanlislikla pause/market/cheat tetiklenmez. `hud.screen_settings` ESC ile `g.back` ekranina doner.
