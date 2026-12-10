@@ -76,6 +76,12 @@ def _write_sha(sha):
         pass
 
 
+def local_version():
+    """Arayuzde gostermek icin yuklu surumun kisa SHA'si."""
+    sha = _local_sha()
+    return sha[:7] if sha else "bilinmiyor"
+
+
 class _Progress:
     """Kucuk tkinter ilerleme penceresi; tkinter yoksa sessizce calisir."""
 

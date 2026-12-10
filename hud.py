@@ -15,6 +15,7 @@ import netplay
 import playerdata
 import physics
 import skins
+import updater
 from config import C, CYAN, GOLD, RED, SH, SW, cfg, cl, lerpf
 from match import nearest_drop, start_match
 from modes import MODES
@@ -624,6 +625,8 @@ def screen_settings():
     txt("WASD hareket | Ctrl comel | Space zipla | R reload | F silah al | 1-2 silah | 3 bicak | Y incele", 330, 534, 15, GRAY)
     txt("X / C / V skill | G ulti | Scroll slot | TAB skor | ESC duraklat | E bomba", 330, 558, 15, GRAY)
     txt("F11 veya Alt+Enter: tam ekran", 330, 582, 15, GRAY)
+    txt("Surum: %s  (GitHub otomatik guncelleme)" % updater.local_version(),
+        330, 606, 13, C(120, 200, 190))
     if button(SW / 2 - 130, 650, 260, 52, "Geri", 24):
         g.state = g.back
 
