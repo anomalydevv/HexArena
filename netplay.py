@@ -62,7 +62,23 @@ def _ensure_seats(n):
     if not isinstance(seats, list) or len(seats) != SEATS:
         seats = [None] * SEATS
         n["seats"] = seats
-    seats[0] = {"uid": 0, "name": (g.names[7] or "Host").strip()[:14] or "Host"}
+    host_name = (g.names[7] or "Host").strip()[:14] or "Host"
+    host_seat = None
+    for s in seats:
+        if s and s.get("uid") == 0:
+            host_seat = s
+            break
+    if host_seat is None:
+        host_seat = {"uid": 0, "name": host_name}
+        if seats[0] is None or seats[0].get("bot"):
+            seats[0] = host_seat
+        else:
+            for i in range(SEATS):
+                if seats[i] is None or seats[i].get("bot"):
+                    seats[i] = host_seat
+                    break
+    else:
+        host_seat["name"] = host_name
     return seats
 
 
@@ -80,7 +96,7 @@ def _seat_of_uid(n, uid):
 def _free_seat(n, uid, as_bot=False):
     seats = _ensure_seats(n)
     i = _seat_of_uid(n, uid)
-    if i > 0:
+    if i >= 0 and int(seats[i].get("uid", -1)) != 0:
         if as_bot:
             seats[i] = {"bot": True, "name": _bot_name(i), "diff": int(g.diff)}
             _log("SEAT FREE->BOT uid=%s seat=%d" % (uid, i))
@@ -142,6 +158,48 @@ def seat_toggle_bot(idx):
     elif seats[idx].get("bot"):
         seats[idx] = None
         _log("SEAT BOT REMOVE seat=%d" % idx)
+
+
+def seat_toggle_team(idx):
+    """Host: bir oyuncuyu (host dahil) karsi takima tasir.
+
+    Bos koltuk varsa oraya tasir; yoksa karsi takimdaki bir BOT ile veya
+    baska bir oyuncuyla yer degistirir. Boylece takimlar dengelenebilir."""
+    n = _net()
+    if n.get("role") != "host":
+        return
+    seats = _ensure_seats(n)
+    if not 0 <= idx < SEATS:
+        return
+    seat = seats[idx]
+    if not seat or seat.get("bot"):
+        return
+    if _seat_team(idx) == 0:
+        lo, hi, dst_team = TEAM_SIZE, SEATS, 1
+    else:
+        lo, hi, dst_team = 0, TEAM_SIZE, 0
+    target = None
+    for i in range(lo, hi):
+        if seats[i] is None:
+            target = i
+            break
+    if target is None:
+        for i in range(lo, hi):
+            if seats[i] and seats[i].get("bot"):
+                target = i
+                break
+    if target is None:
+        for i in range(lo, hi):
+            if seats[i] and not seats[i].get("bot"):
+                target = i
+                break
+    if target is None:
+        return
+    other = seats[target]
+    seats[target] = seat
+    seats[idx] = other
+    _log("SEAT TEAM MOVE uid=%s seat=%d->%d team=%d"
+         % (seat.get("uid"), idx, target, dst_team))
 
 
 def _fill_seats(n):
@@ -861,6 +919,11 @@ def lobby_poll():
                         _log("CLIENT NO SEAT uid=%s" % r.get("uid"))
                     else:
                         r["team"] = _seat_team(seat)
+                        try:
+                            link.send({"t": "lobby", "seat": seat,
+                                       "team": _seat_team(seat)})
+                        except Exception:
+                            pass
                     changed = True
                     _log("CLIENT HELLO uid=%s name=%s seat=%s"
                          % (r.get("uid"), r["profile"].get("name"), seat))
@@ -892,6 +955,12 @@ def lobby_poll():
             for line in netdiag.log_lines(code, "server reported target=%s" % target, target):
                 _log(line)
             return None
+        if t == "lobby" and n.get("role") == "client":
+            n["_wait_since"] = None
+            n["lobby_seat"] = int(msg.get("seat", 0))
+            n["self_team"] = int(msg.get("team", 0)) % 2
+            n["status"] = "LOBIDE - SUNUCU BEKLENIYOR"
+            continue
         if t == "welcome" and n.get("role") == "client":
             _read_welcome(msg)
             n["_wait_since"] = None
@@ -1011,6 +1080,7 @@ def host_welcome():
         "guard": 1 if getattr(g, "cheat_guard", True) else 0,
     }
     roster = _host_roster()
+    host_entry = next((e for e in roster if int(e.get("uid", -1)) == 0), None)
     for r in profiled:
         r["events"] = []
         r["e"] = False
@@ -1018,7 +1088,7 @@ def host_welcome():
         r["last_alive"] = True
         r["last_kills"] = 0
         r["link"].send({"t": "welcome", "set": settings, "roster": roster,
-                        "you": int(r.get("uid", 0)), "host": roster[0]})
+                        "you": int(r.get("uid", 0)), "host": host_entry})
     n["events"] = []
     n["active"] = True
     n["status"] = "OYUNDA"
@@ -1311,7 +1381,7 @@ def host_pump(dt):
                         nx = float(msg.get("x", f.x))
                         ny = float(msg.get("y", f.y))
                         nz = float(msg.get("z", f.z))
-                        if _guard_move_ok(r, f, nx, ny, nz):
+                        if g.phase != "freeze" and _guard_move_ok(r, f, nx, ny, nz):
                             f.x, f.y, f.z = nx, ny, nz
                         f.yaw = float(msg.get("yw", f.yaw))
                         f.pitch = float(msg.get("pt", f.pitch))
@@ -1333,7 +1403,7 @@ def host_pump(dt):
                     nx = float(msg.get("x", f.x))
                     ny = float(msg.get("y", f.y))
                     nz = float(msg.get("z", f.z))
-                    if _guard_move_ok(r, f, nx, ny, nz):
+                    if g.phase != "freeze" and _guard_move_ok(r, f, nx, ny, nz):
                         f.x, f.y, f.z = nx, ny, nz
                     f.yaw = float(msg.get("yw", f.yaw))
                     f.pitch = float(msg.get("pt", f.pitch))
@@ -1566,6 +1636,10 @@ def _apply_self(f, d, n):
         f.cd = 0.0
         f.reload_t = 0.0
         f.switch_t = 0.0
+        f.vx = f.vz = f.vy = 0.0
+        f.dash_t = 0.0
+        f.dash = [0.0, 0.0]
+        f.grounded = True
         g.x_ready = True
         g.x_cd = 0.0
         g.v_cd = 0.0

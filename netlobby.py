@@ -281,7 +281,12 @@ def _seat_box(vp, x, y, w, h, idx, seat):
         _rl(vp, x, y, w, h, C(0, 230, 200, 100 if hov else 70), 1)
         _t(vp, str(idx + 1), x + 6, y + 3, 10, _MUTED)
         _c(vp, (seat.get("name") or "OYUNCU")[:14], x + w / 2, y + 24, 14, CYAN)
-        _c(vp, "SEN" if idx == 0 else "OYUNCU", x + w / 2, y + 50, 10, _MUTED)
+        tag = "SEN" if int(seat.get("uid", -1)) == 0 else "OYUNCU"
+        _c(vp, tag, x + w / 2, y + 46, 10, _MUTED)
+        _c(vp, "TAKIM DEGISTIR", x + w / 2, y + 64, 9,
+           C(0, 230, 200, 180) if hov else C(0, 230, 200, 80))
+        if hov and is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+            netplay.seat_toggle_team(idx)
 
 
 def _content_seats(n, vp, x, y):
@@ -302,7 +307,7 @@ def _content_seats(n, vp, x, y):
         for i in range(lo, hi):
             _seat_box(vp, x + (i - lo) * (bw + gap), y, bw, 84, i, seats[i])
         y += 84 + 16
-    _t(vp, "BOT koltuga tikla: kapat (kirmizi X) | Kirmizi X'e tikla: BOT ac | oyuncu gelince otomatik oturur.",
+    _t(vp, "BOT koltuga tikla: kapat (kirmizi X) | Kirmizi X'e tikla: BOT ac | oyuncuya tikla: karsi takima tasi.",
        x, y, 12, _MUTED)
     y += 22
     return y - y0
