@@ -19,7 +19,7 @@ from state import g
 from ui import R, RL, ctxt, mouse_in, mouse_pos, rtxt, toggle, txt, tw
 
 _ITEMS = [
-    ("OZEL MAC KUR", "Botlari, tur hedefini ve haritayi ayarla", "setup", "01"),
+    ("TEK OYUNCULU", "Botlari, tur hedefini ve haritayi ayarla", "setup", "01"),
     ("BIRLIKTE OYNA", "LAN: ayni veya karsi takimda arkadasinla oyna", "net", "02"),
     ("OZEL MODLAR", "Dalga, Kombo Rush ve Egitim modlari", "modes", "03"),
     ("KARAKTER", "Skill setini ve savas stilini sec", "char", "04"),
